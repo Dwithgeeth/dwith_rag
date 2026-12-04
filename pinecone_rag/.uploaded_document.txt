@@ -1,0 +1,163 @@
+Dwithgeeth
+E
+M
+Senior
+Backend
+Engineer
+·
+Node.js
+·
+NestJS
+·
+TypeScript
+·
+AWS
+·
+AI-Assisted
+Development
+Bangalore, India | dwithgeeth@gmail.com | +91 89434 98491 | LinkedIn
+PROFESSIONAL
+SUMMARY
+Senior Backend Engineer with 9+ years of experience designing and shipping scalable backend systems with
+Node.js, NestJS and TypeScript. Builds microservices, REST APIs, event-driven pipelines and cloud-native services
+on AWS, backed by MySQL, PostgreSQL and MongoDB, with a focus on clean data models and query
+performance. Has basic frontend exposure in Angular and Next.js, supporting full-stack collaboration when needed.
+Has built Retrieval-Augmented Generation (RAG) and vector search features, and uses AI coding tools (GitHub
+Copilot, Claude Code) daily, with structured prompts and human review, to speed up development, test writing and
+code review without lowering quality.
+TECHNICAL
+SKILLS
+Languages TypeScript, JavaScript (Node.js), Python, SQL
+Backend NestJS, Express, REST API design, microservices, event-driven architecture, RBAC /
+JWT auth
+Cloud
+&
+DevOps AWS (Lambda, S3, SQS, SNS, MediaConvert), serverless deployments, Azure Blob
+Storage, CI/CD pipelines
+Databases MySQL, PostgreSQL, MongoDB, Redis; schema design, indexing, query tuning
+ORMs
+/
+Query Sequelize, Prisma, Mongoose, Knex.js
+Messaging RabbitMQ, AWS SQS / SNS, Firebase Cloud Messaging
+AI
+&
+LLMs RAG pipelines, embeddings, vector search, LLM API integration, prompt engineering
+AI
+Dev
+Tools GitHub Copilot, Claude Code: AI pair programming, test generation, code review,
+refactoring and debugging workﬂows
+Testing
+&
+Quality Jest, unit and integration testing, ESLint, Prettier, code reviews
+PROFESSIONAL
+EXPERIENCE
+Senior
+Software
+Engineer · Infosys Aug 2025 – Present
+Develops backend services for Castrol
+Lubricant
+Oracle, a multi-country product platform, using NestJS,
+TypeScript, Sequelize and MySQL/PostgreSQL.
+Builds admin APIs to manage the product catalogue (product families, ranges and variants), including role-based
+access control, activate/deactivate workﬂows and guards that stop records in use from being deleted.
+Implements multi-language content through a translation layer, plus product-ﬁltering logic driven by user type,
+country, sector and approval rules.
+Maintains reporting jobs and serverless functions on AWS Lambda, and handles ﬁle storage and Excel report
+generation.
+Uses GitHub Copilot and Claude Code for faster feature delivery, Jest test generation and pre-merge code
+review, and writes reusable prompts so the team gets consistent, reviewable output.
+
+Senior
+Software
+Engineer · NewAgeSys
+Solutions Sep 2021 – Aug 2025
+Led backend development for several SaaS products with Node.js and NestJS, from API design and data
+modelling through deployment and production support.
+Designed event-driven, loosely coupled services with RabbitMQ, AWS SQS and SNS for reliable asynchronous
+processing.
+Built serverless media workﬂows with AWS Lambda, S3 and MediaConvert for video upload, transcoding and
+delivery.
+Delivered RAG-based semantic search using embeddings and vector retrieval to return more relevant results
+than keyword matching.
+Mentored developers, ran code reviews and set backend coding standards across teams.
+Full
+Stack
+Developer · Agrima
+Infotech Aug 2020 – Aug 2021
+Built REST APIs and backend modules with Node.js and MongoDB.
+Developed scalable backend functionality and database integrations, supporting application enhancements and
+production ﬁxes
+Full
+Stack
+Developer · MWT
+Technologies May 2019 – Aug 2020
+Designed backend APIs and business logic in Node.js for client web applications.
+Delivered full-stack features with Angular and MongoDB, from database schema to UI.
+Software
+Developer · Intellize
+Software Jun 2017 – Apr 2019
+Developed and maintained full-stack web applications using PHP, HTML, CSS, jQuery, and MySQL
+Built and enhanced application features across both frontend and backend components
+KEY
+PROJECTS
+Castrol
+Lubricant
+Oracle: Platform for searching, browsing and managing Castrol lubricant product data across
+countries, sectors, ports, stockpoints, OEM approvals and documents. The backend serves products based on
+user type, location, sector, availability and approval rules, and includes admin tools for catalogue management.
+NestJS
+·
+TypeScript
+·
+Sequelize
+·
+MySQL
+·
+AWS
+Lambda
+·
+React
+·
+Jest
+ShowcasTalks: Video platform with a scalable backend and serverless AWS media processing pipeline.
+Node.js
+·
+NestJS
+·
+AWS
+Lambda
+·
+S3
+·
+MediaConvert
+·
+SQS/SNS
+JobZmachine: Recruitment platform with semantic candidate/job matching using embeddings and vector retrieval
+(RAG).
+Node.js
+·
+Python
+·
+Embeddings
+·
+Vector
+Search
+·
+LLM
+APIs
+HRHUB: HR management platform built on a microservices architecture with asynchronous messaging.
+Node.js
+·
+NestJS
+·
+RabbitMQ
+·
+PostgreSQL
+/
+MongoDB
+EDUCATION
+Master
+of
+Computer
+Applications
+(MCA) · Kannur University 2013 – 2016

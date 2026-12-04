@@ -187,136 +187,6 @@ def _trim_context(chunks, max_tokens):
     return selected
 
 
-def _is_recommendation_question(question):
-    q = question.lower()
-    keywords = ["recommend", "recommended", "which product", "what product", "best product"]
-    return any(k in q for k in keywords)
-
-
-def _is_customer_question(question):
-    q = question.lower()
-    keywords = ["who was your customer", "who is your customer", "who's your customer", "who is the customer", "who was the customer"]
-    return any(k in q for k in keywords)
-
-
-def _is_lubrication_system_question(question):
-    q = question.lower()
-    return (
-        ("lubrication system" in q)
-        or ("bielomatik" in q)
-        or ("central system" in q and "lubrication" in q)
-    )
-
-
-def _extract_recommended_product(context_chunks):
-    """Try to extract the recommended product name from retrieved context."""
-    if not context_chunks:
-        return None
-
-    joined = "\n".join(context_chunks)
-    normalized = re.sub(r"\s+", " ", joined).strip()
-
-    # Prefer explicit recommendation phrases.
-    patterns = [
-        r"recommended\s+([A-Z][A-Za-z0-9\-\s]{3,80}?)\s+(?:remained|remain|as|for|to)\b",
-        r"([A-Z][A-Za-z]+\s+[A-Z][A-Za-z0-9\-]+\s+[A-Z0-9\-]+\s+\d+(?:-\d+)?\s*[A-Z]{0,3})",
-    ]
-
-    for pattern in patterns:
-        match = re.search(pattern, normalized)
-        if match:
-            product = re.sub(r"\s+", " ", match.group(1)).strip(" .,:;-")
-            if len(product) >= 6:
-                return product
-
-    return None
-
-
-def _extract_customer(context_chunks):
-    """Try to extract the customer entity from retrieved context."""
-    if not context_chunks:
-        return None
-
-    joined = "\n".join(context_chunks)
-    normalized = re.sub(r"\s+", " ", joined).strip()
-
-    match = re.search(r"our customer was\s+(.*?)(?:,|\.)", normalized, flags=re.IGNORECASE)
-    if match:
-        customer = match.group(1).strip(" .,:;-")
-        if customer:
-            return customer
-
-    return None
-
-
-def _extract_lubrication_system(context_chunks):
-    """Extract the named central lubrication system from context."""
-    if not context_chunks:
-        return None
-
-    joined = "\n".join(context_chunks)
-    normalized = re.sub(r"\s+", " ", joined).strip()
-
-    # Example text: "... central lubrication system, Bielomatik."
-    m = re.search(r"central\s+lubrication\s+system,\s*([A-Za-z0-9\- ]{2,60})(?:\.|,)", normalized, flags=re.IGNORECASE)
-    if m:
-        system_name = m.group(1).strip(" .,:;-")
-        if system_name:
-            return system_name
-
-    # Fallback if exact phrase differs
-    m2 = re.search(r"\b(Bielomatik)\b", normalized, flags=re.IGNORECASE)
-    if m2:
-        return m2.group(1)
-
-    return None
-
-
-def _retrieve_customer_from_index(index, source_filter=None):
-    """Targeted retrieval for customer entity when generic query misses it."""
-    probe_question = "our customer was"
-    probe_embedding = get_embeddings([probe_question])[0]
-
-    probe_kwargs = {
-        "vector": probe_embedding,
-        "top_k": 5,
-        "include_metadata": True,
-    }
-    if source_filter:
-        probe_kwargs["filter"] = {"source": {"$eq": source_filter}}
-
-    probe_results = index.query(**probe_kwargs)
-    probe_chunks = [m.metadata.get("text", "") for m in getattr(probe_results, "matches", [])]
-    return _extract_customer(probe_chunks)
-
-
-def _extractive_fallback_answer(question, context_chunks):
-    """Return a simple extractive answer from the top retrieved chunk."""
-    if not context_chunks:
-        return "I don't have enough information to answer that."
-
-    if _is_recommendation_question(question):
-        product = _extract_recommended_product(context_chunks)
-        if product:
-            return product
-
-    if _is_customer_question(question):
-        customer = _extract_customer(context_chunks)
-        if customer:
-            return customer
-
-    if _is_lubrication_system_question(question):
-        system_name = _extract_lubrication_system(context_chunks)
-        if system_name:
-            return system_name
-
-    top = context_chunks[0].strip()
-    # Prefer the first 1-2 sentences for concise factual answers.
-    sentences = re.split(r'(?<=[.!?])\s+', top)
-    summary = " ".join([s for s in sentences[:2] if s]).strip()
-    return summary or top
-
-
 class OllamaError(RuntimeError):
     """The local Ollama server could not generate an answer."""
 
@@ -364,18 +234,17 @@ def query_rag(index, question, top_k=3,
       - Low-similarity (irrelevant) chunks
       - Context exceeding the LLM token window
     """
-    print(f"\n💬 Question: {question}")
+    print("\n" + "=" * 60)
+    print(f"💬 Question: {question}")
 
     # 5a. Embed the question (locally)
     print("🔍 Searching for relevant context...")
     query_embedding = get_embeddings([question])[0]
 
     # 5b. Search Pinecone for similar chunks
-    effective_top_k = max(top_k, 8) if _is_customer_question(question) else top_k
-
     query_kwargs = {
         "vector": query_embedding,
-        "top_k": effective_top_k,
+        "top_k": top_k,
         "include_metadata": True,
     }
     if source_filter:
@@ -399,9 +268,11 @@ def query_rag(index, question, top_k=3,
 
         if score < similarity_threshold:
             print(f"  ✖ [{source}] (score: {score:.4f}) — SKIPPED (below threshold {similarity_threshold})")
+            print(f"      {text}")
             continue
 
-        print(f"  ✔ [{source}] (score: {score:.4f}): {text[:80]}...")
+        print(f"  ✔ [{source}] (score: {score:.4f}):")
+        print(f"      {text}")
         context_chunks.append(text)
 
     if not context_chunks:
@@ -419,13 +290,6 @@ def query_rag(index, question, top_k=3,
             f"[{best_source}] (score: {best_score:.4f})."
         )
         context_chunks = [best_text]
-
-    customer_from_probe = None
-    if _is_customer_question(question) and not _extract_customer(context_chunks):
-        customer_from_probe = _retrieve_customer_from_index(index, source_filter=source_filter)
-        if customer_from_probe:
-            print("  ℹ️  Customer probe retrieval succeeded.")
-            context_chunks = [f"Our customer was {customer_from_probe}."] + context_chunks
 
     # 5e. Trim context to stay within the LLM token budget
     context_chunks = _trim_context(context_chunks, max_context_tokens)
@@ -447,29 +311,8 @@ def query_rag(index, question, top_k=3,
         }
     ])
 
-    # For recommendation queries, return the product name directly when possible.
-    if _is_recommendation_question(question):
-        product = _extract_recommended_product(context_chunks)
-        if product and (product.lower() not in answer.lower() or len(answer) > 120):
-            print("  ℹ️  Recommendation intent detected; returning extracted product name.")
-            answer = product
-
-    if _is_customer_question(question):
-        customer = _extract_customer(context_chunks) or customer_from_probe
-        if customer:
-            print("  ℹ️  Customer intent detected; returning extracted customer entity.")
-            answer = customer
-
-    if _is_lubrication_system_question(question):
-        system_name = _extract_lubrication_system(context_chunks)
-        if system_name and (system_name.lower() not in answer.lower() or len(answer) > 120):
-            print("  ℹ️  Lubrication-system intent detected; returning extracted system name.")
-            answer = system_name
-
-    if "don't have enough information" in answer.lower() and context_chunks:
-        print("  ℹ️  LLM fallback triggered; returning extractive answer from top context chunk.")
-        answer = _extractive_fallback_answer(question, context_chunks)
     print(f"\n✅ Answer: {answer}")
+    print("=" * 60)
     return answer
 
 
