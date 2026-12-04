@@ -1,6 +1,4 @@
 from pathlib import Path
-import hashlib
-import json
 import tempfile
 
 import streamlit as st
@@ -25,7 +23,6 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_TEXT_FILE = BASE_DIR / ".uploaded_document.txt"
-INDEX_CACHE_FILE = BASE_DIR / ".index_cache.json"
 
 
 @st.cache_resource
@@ -43,26 +40,6 @@ def _extract_text_from_pdf(uploaded_file) -> str:
     reader = PdfReader(temp_pdf_path)
     pages = [page.extract_text() or "" for page in reader.pages]
     return "\n\n".join(pages).strip()
-
-
-def _hash_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _load_index_cache() -> dict:
-    if not INDEX_CACHE_FILE.exists():
-        return {}
-    try:
-        with open(INDEX_CACHE_FILE, "r") as f:
-            data = json.load(f)
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def _save_index_cache(cache: dict):
-    with open(INDEX_CACHE_FILE, "w") as f:
-        json.dump(cache, f, indent=2)
 
 
 def _ingest_document(index, file_path: Path, source_name: str):
@@ -217,9 +194,6 @@ if "active_source" not in st.session_state:
 if "active_text" not in st.session_state:
     st.session_state.active_text = ""
 
-if "indexed_docs" not in st.session_state:
-    st.session_state.indexed_docs = _load_index_cache()
-
 if "last_uploaded_signature" not in st.session_state:
     st.session_state.last_uploaded_signature = None
 
@@ -267,27 +241,18 @@ if apply_upload and st.session_state.pending_upload is not None:
             st.error("Could not extract text from the uploaded PDF.")
         else:
             source_name = uploaded_pdf.name
-            doc_hash = _hash_text(extracted_text)
 
-            if st.session_state.indexed_docs.get(source_name) == doc_hash:
-                st.session_state.active_source = source_name
-                st.session_state.active_text = extracted_text
-                st.session_state.pending_upload = None
-                st.success(f"Uploaded document already exists. Reusing: {source_name}")
-            else:
-                with open(UPLOAD_TEXT_FILE, "w") as f:
-                    f.write(extracted_text)
+            with open(UPLOAD_TEXT_FILE, "w") as f:
+                f.write(extracted_text)
 
-                with st.spinner("Uploading document..."):
-                    _ingest_document(index, UPLOAD_TEXT_FILE, source_name)
+            with st.spinner("Uploading document..."):
+                _ingest_document(index, UPLOAD_TEXT_FILE, source_name)
 
-                st.session_state.active_source = source_name
-                st.session_state.active_text = extracted_text
-                st.session_state.last_uploaded_signature = (uploaded_pdf.name, uploaded_pdf.size)
-                st.session_state.indexed_docs[source_name] = doc_hash
-                _save_index_cache(st.session_state.indexed_docs)
-                st.session_state.pending_upload = None
-                st.success(f"Uploaded document: {source_name}")
+            st.session_state.active_source = source_name
+            st.session_state.active_text = extracted_text
+            st.session_state.last_uploaded_signature = (uploaded_pdf.name, uploaded_pdf.size)
+            st.session_state.pending_upload = None
+            st.success(f"Uploaded document: {source_name}")
     except Exception as exc:
         st.error(f"Failed to process uploaded PDF: {exc}")
 
